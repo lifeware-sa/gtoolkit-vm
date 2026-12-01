@@ -14,23 +14,27 @@ use crate::{Builder, FamilyOS, HostOS, DOWNLOADING, EXTRACTING};
 const VM_CLIENT_VMMAKER_VM_VAR: &str = "VM_CLIENT_VMMAKER";
 const VM_CLIENT_VMMAKER_IMAGE_VAR: &str = "VM_CLIENT_VMMAKER_IMAGE";
 
-const VMMAKER_LINUX_X86_64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit("https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-x86_64-unknown-linux-gnu.zip");
-const VMMAKER_LINUX_ARM64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit("https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-aarch64-unknown-linux-gnu.zip");
+// pharo-12 generates the VM from a Pharo 14 image (see pharo-vm/cmake/vmmaker.cmake): use the same
+// Pharo VMs as pharo-vm's own build.
+const VMMAKER_LINUX_X86_64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::Pharo("https://files.pharo.org/vm/pharo-spur64-headless/Linux-x86_64/PharoVM-v12.0.7-beta%2B0.8a80d72-Linux-x86_64-bin.zip");
+const VMMAKER_LINUX_ARM64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::Pharo("https://files.pharo.org/vm/pharo-spur64-headless/Linux-aarch64/PharoVM-10.3.2-b8793dd2-Linux-aarch64-bin.zip");
 
-const VMMAKER_DARWIN_INTEL_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit("https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-x86_64-apple-darwin.app.zip");
-const VMMAKER_DARWIN_M1_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit(
-    "https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-aarch64-apple-darwin.app.zip",
+const VMMAKER_DARWIN_INTEL_VM_URL: VirtualMachineUrl = VirtualMachineUrl::Pharo("https://files.pharo.org/vm/pharo-spur64-headless/Darwin-x86_64/PharoVM-v12.0.7-beta%2B0.8a80d729c-Darwin-x86_64-bin.zip");
+const VMMAKER_DARWIN_M1_VM_URL: VirtualMachineUrl = VirtualMachineUrl::Pharo(
+    "https://files.pharo.org/vm/pharo-spur64-headless/Darwin-arm64/PharoVM-v12.0.7-beta%2B0.8a80d729c-Darwin-arm64-bin.zip",
 );
 
-const VMMAKER_WINDOWS_AMD64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit(
-    "https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-x86_64-pc-windows-msvc.zip",
+const VMMAKER_WINDOWS_AMD64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::Pharo(
+    "https://files.pharo.org/vm/pharo-spur64-headless/Windows-x86_64/PharoVM-v12.0.7-beta%2B0.8a80d729c-Windows-x86_64-bin.zip",
 );
+// No Pharo VM is published for Windows arm64: keep the GT VM, not checked against a Pharo 14 image.
 const VMMAKER_WINDOWS_ARM64_VM_URL: VirtualMachineUrl = VirtualMachineUrl::GToolkit(
     "https://github.com/feenkcom/gtoolkit-vm/releases/download/v1.0.43/GlamorousToolkit-aarch64-pc-windows-msvc.zip",
 );
 
-/// the VMMaker image is a standard Pharo image patched with gt-vmmaker-patch.st
-const VMMAKER_IMAGE_URL: &str = "https://dl.feenk.com/gtvm/Pharo12-VMMaker-Seed-Image.zip";
+/// the VMMaker image is a standard Pharo image patched with gt-vmmaker-patch.st.
+/// pharo-12 loads VMMaker in Pharo 14 (pharo-vm/cmake/vmmaker.cmake).
+const VMMAKER_IMAGE_URL: &str = "https://files.pharo.org/image/140/Pharo14.0-SNAPSHOT.build.791.sha.42a90c70a5.arch.64bit.zip";
 
 /// a folder prefix within $OUT_DIR in which the vm is extracted
 const VMMAKER_VM_FOLDER_PREFIX: &str = "vmmaker-vm";
@@ -122,7 +126,8 @@ impl VirtualMachineExecutable {
         let folder = folder.as_ref();
         match host.family() {
             FamilyOS::Apple => match self {
-                Self::Pharo(_) => Self::Pharo(folder.join("Pharo.app/Contents/MacOS/Pharo")),
+                // The Pharo VM zips have Contents/ at their root (pharo-vm/cmake/vmmaker.cmake)
+                Self::Pharo(_) => Self::Pharo(folder.join("Contents/MacOS/Pharo")),
                 Self::GToolkit(_) => Self::GToolkit(
                     folder.join("GlamorousToolkit.app/Contents/MacOS/GlamorousToolkit-cli"),
                 ),

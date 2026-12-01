@@ -230,9 +230,8 @@ pub trait Builder: Debug {
 
     fn squeak_include_directory(&self) -> PathBuf {
         self.vm_sources_directory()
-            .join("extracted")
-            .join("vm")
             .join("include")
+            .join("pharovm")
     }
 
     fn common_include_directory(&self) -> PathBuf {

@@ -165,7 +165,6 @@ impl VirtualMachine {
             "{crate}/extra/debug.c",
             "{sources}/src/utils.c",
             "{sources}/src/errorCode.c",
-            "{sources}/src/nullDisplay.c",
             "{sources}/src/externalPrimitives.c",
             //"{sources}/src/client.c",
             "{crate}/extra/client.c",
@@ -175,14 +174,15 @@ impl VirtualMachine {
             "{sources}/src/fileDialogCommon.c",
             "{sources}/src/stringUtilities.c",
             "{sources}/src/imageAccess.c",
+            "{sources}/src/environment.c",
             "{sources}/src/semaphores/platformSemaphore.c",
-            "{sources}/extracted/vm/src/common/heartbeat.c",
+            "{sources}/src/common/heartbeat.c",
             // Common sources
-            "{sources}/extracted/vm/src/common/sqHeapMap.c",
-            "{sources}/extracted/vm/src/common/sqVirtualMachine.c",
-            "{sources}/extracted/vm/src/common/sqNamedPrims.c",
-            "{sources}/extracted/vm/src/common/sqExternalSemaphores.c",
-            "{sources}/extracted/vm/src/common/sqTicker.c",
+            "{sources}/src/common/sqHeapMap.c",
+            "{sources}/src/common/sqVirtualMachine.c",
+            "{sources}/src/common/sqNamedPrims.c",
+            "{sources}/src/common/sqExternalSemaphores.c",
+            "{sources}/src/common/sqTicker.c",
             // Re-exports of private VM functions
             "{crate}/extra/sqExport.c",
             "{crate}/extra/exported.c",
@@ -192,32 +192,32 @@ impl VirtualMachine {
             FamilyOS::Apple => {
                 sources.extend([
                     // Platform sources
-                    "{sources}/extracted/vm/src/osx/aioOSX.c",
-                    "{sources}/src/debugUnix.c",
-                    "{sources}/src/utilsMac.mm",
+                    "{sources}/src/osx/aioOSX.c",
+                    "{sources}/src/unix/debugUnix.c",
+                    "{sources}/src/osx/utilsMac.mm",
                     "{sources}/src/parameters/parameters.m",
                     // Virtual Memory functions
-                    "{sources}/src/memoryUnix.c",
+                    "{sources}/src/unix/memoryUnix.c",
                 ])
             }
             FamilyOS::Unix | FamilyOS::Other => {
                 sources.extend([
                     // Platform sources
-                    "{sources}/extracted/vm/src/unix/aio.c",
-                    "{sources}/src/debugUnix.c",
+                    "{sources}/src/unix/aio.c",
+                    "{sources}/src/unix/debugUnix.c",
                     // Support sources
-                    "{sources}/src/fileDialogUnix.c",
+                    "{sources}/src/unix/fileDialogUnix.c",
                     // Virtual Memory functions
-                    "{sources}/src/memoryUnix.c",
+                    "{sources}/src/unix/memoryUnix.c",
                 ])
             }
             FamilyOS::Windows => {
                 sources.extend([
                     // Platform sources
-                    "{sources}/extracted/vm/src/win/sqWin32SpurAlloc.c",
-                    "{sources}/extracted/vm/src/win/aioWin.c",
+                    "{sources}/src/win/sqWin32SpurAlloc.c",
+                    "{sources}/src/win/aioWin.c",
                     // Support sources
-                    "{sources}/src/fileDialogWin32.c",
+                    "{sources}/src/win/fileDialogWin32.c",
                     "{crate}/extra/getpagesizeWin32.c",
                 ]);
 
@@ -254,7 +254,7 @@ impl VirtualMachine {
             "{crate}/extra".to_owned(),
             "{crate}/extra/include".to_owned(),
             "{crate}/extra/include/pharovm".to_owned(),
-            "{sources}/extracted/vm/include/common".to_owned(),
+            "{sources}/include/pharovm/common".to_owned(),
             "{sources}/include".to_owned(),
             "{sources}/include/pharovm".to_owned(),
             "{generated}/vm/include".to_owned(),
@@ -263,15 +263,15 @@ impl VirtualMachine {
 
         match target.family() {
             FamilyOS::Apple => {
-                includes.push("{sources}/extracted/vm/include/osx".to_owned());
-                includes.push("{sources}/extracted/vm/include/unix".to_owned());
+                includes.push("{sources}/include/pharovm/osx".to_owned());
+                includes.push("{sources}/include/pharovm/unix".to_owned());
             }
             FamilyOS::Unix | FamilyOS::Other => {
-                includes.push("{sources}/extracted/vm/include/unix".to_owned());
+                includes.push("{sources}/include/pharovm/unix".to_owned());
             }
             FamilyOS::Windows => {
                 includes.push("{crate}/extra/extracted/vm/include/win".to_owned());
-                includes.push("{sources}/extracted/vm/include/win".to_owned());
+                includes.push("{sources}/include/pharovm/win".to_owned());
                 includes.push(WindowsBuilder::pthreads_include().display().to_string());
             }
         }

@@ -3,7 +3,7 @@
 
 #include "sq.h"
 #include "exportDefinition.h"
-#include "sqVirtualMachine.h"
+#include "virtualMachine.h"
 
 #include "telemetry.h"
 #include "cogmethod.h"

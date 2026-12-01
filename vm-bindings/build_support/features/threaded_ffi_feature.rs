@@ -11,10 +11,10 @@ pub fn threaded_ffi_feature(core: &Core) -> Feature {
     feature.dependency(Dependency::Feature(ffi_feature(core)));
     feature.define("FEATURE_THREADED_FFI", "1");
 
-    feature.source("{sources}/ffi/src/pThreadedFFI.c");
+    feature.source("{sources}/src/ffi/pThreadedFFI.c");
     feature.source("{crate}/extra/worker.c");
-    feature.source("{sources}/ffi/src/worker/workerPrimitives.c");
-    feature.source("{sources}/ffi/src/worker/workerTask.c");
+    feature.source("{sources}/src/ffi/worker/workerPrimitives.c");
+    feature.source("{sources}/src/ffi/worker/workerTask.c");
 
     feature
 }

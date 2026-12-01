@@ -3,11 +3,13 @@
 #include "pharovm/pathUtilities.h"
 
 extern void setMaxStacksToPrint(sqInt anInteger);
-extern sqInt setMaxOldSpaceSize(sqInt anInteger);
-extern sqInt setDesiredCogCodeSize(sqInt anInteger);
-extern sqInt setDesiredEdenBytes(sqLong anInteger);
+extern sqInt setMaxOldSpaceSize(usqInt limit);
+extern void setDesiredCogCodeSize(sqInt anInteger);
+extern void setDesiredEdenBytes(sqLong anInteger);
 extern void setMinimalPermSpaceSize(sqInt min);
+extern void setDesiredStackPageBytes(sqLong anInteger);
 extern void setAvoidSearchingSegmentsWithPinnedObjects(sqInt aValue);
+extern void setUseMMapWhenPossible(sqInt aValue);
 extern void setMaxSlotsForNewSpaceAlloc(usqInt aValue);
 
 #if defined(__GNUC__) && ( defined(i386) || defined(__i386) || defined(__i386__)  \
@@ -60,11 +62,13 @@ EXPORT(int) vm_init(VMParameters* parameters)
 	ioInitExternalSemaphores();
 	setMaxStacksToPrint(parameters->maxStackFramesToPrint);
 	setMaxOldSpaceSize(parameters->maxOldSpaceSize);
-    setDesiredEdenBytes(parameters->edenSize);
-    setMinimalPermSpaceSize(parameters->minPermSpaceSize);
+	setDesiredEdenBytes(parameters->edenSize);
+	setMinimalPermSpaceSize(parameters->minPermSpaceSize);
+	setDesiredStackPageBytes(parameters->stackPageSize);
 	setMaxSlotsForNewSpaceAlloc(parameters->maxSlotsForNewSpaceAlloc);
 
 	setAvoidSearchingSegmentsWithPinnedObjects(parameters->avoidSearchingSegmentsWithPinnedObjects);
+	setUseMMapWhenPossible(parameters->useMMapWhenPossible);
 
 	if(parameters->maxCodeSize > 0) {
 #ifndef COGVM

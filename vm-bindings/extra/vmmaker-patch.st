@@ -59,17 +59,22 @@
     Spur64BitMemoryManager >> #isFloatInstance:.
 }
 do: [ :eachMethod |
-    (RBAddPragmaTransformation pragma: '<export: true>' inMethod: eachMethod selector inClass: eachMethod methodClass name)
-        asRefactoring execute ].
+    | transformation |
+    transformation := RBAddPragmaTransformation pragma: '<export: true>' inMethod: eachMethod selector inClass: eachMethod methodClass name.
+    "Pharo 14 (pharo-12 VMMaker) executes transformations directly; older Pharos need asRefactoring"
+    (transformation respondsTo: #asRefactoring)
+        ifTrue: [ transformation asRefactoring execute ]
+        ifFalse: [ transformation execute ] ].
 
 
 SpurMemoryManager compile: 'getStatFullGCUsecs
     <api>
-    ^ statFullGCUsecs'.
+    "pharo-12 keeps the GC statistics in SpurMemoryManagerStats (#1142)"
+    ^ statistics statFullGCUsecs'.
 
 SpurMemoryManager compile: 'getStatScavengeGCUsecs
     <api>
-    ^ statScavengeGCUsecs'.
+    ^ statistics statScavengeGCUsecs'.
 
 SpurMemoryManager compile: 'getOldSpaceMemoryStart
     <api>

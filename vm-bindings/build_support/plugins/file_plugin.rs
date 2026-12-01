@@ -12,22 +12,16 @@ pub fn file_plugin(core: &Core) -> Option<Plugin> {
 
     match target.family() {
         FamilyOS::Apple => {
-            file_plugin.source("{sources}/extracted/plugins/FilePlugin/src/common/*.c");
-            file_plugin.source("{sources}/extracted/plugins/FilePlugin/src/osx/*.c");
-            file_plugin.source("{sources}/extracted/vm/src/unix/sqUnixCharConv.c");
-            file_plugin.source("{sources}/src/fileUtils.c");
+            // pharo-12: no common or osx sources; unix has the char conversion and file utils
+            file_plugin.source("{sources}/plugins/FilePlugin/src/unix/*.c");
             file_plugin.dependency(Dependency::SystemLibrary("Foundation".to_string()));
         }
         FamilyOS::Unix | FamilyOS::Other => {
-            file_plugin.source("{sources}/extracted/plugins/FilePlugin/src/common/*.c");
-            file_plugin.source("{sources}/extracted/plugins/FilePlugin/src/unix/*.c");
-            file_plugin.source("{sources}/extracted/vm/src/unix/sqUnixCharConv.c");
-            file_plugin.source("{sources}/src/fileUtils.c");
+            file_plugin.source("{sources}/plugins/FilePlugin/src/unix/*.c");
         }
         FamilyOS::Windows => {
-            file_plugin.source("{sources}/extracted/plugins/FilePlugin/src/win/*.c");
-            file_plugin.source("{sources}/extracted/vm/src/win/sqWin32Directory.c");
-            file_plugin.source("{sources}/src/fileUtilsWin.c");
+            // pharo-12: also has sqWin32Directory.c and fileUtilsWin.c
+            file_plugin.source("{sources}/plugins/FilePlugin/src/win/*.c");
             file_plugin.define("WIN32_FILE_SUPPORT", None);
         }
     }

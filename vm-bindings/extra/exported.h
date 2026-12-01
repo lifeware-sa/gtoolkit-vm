@@ -1,6 +1,6 @@
 #include "sq.h"
 #include "exportDefinition.h"
-#include "sqVirtualMachine.h"
+#include "virtualMachine.h"
 
 extern void* getHandler(sqInt anOop);
 extern void* readAddress(sqInt anExternalAddress);

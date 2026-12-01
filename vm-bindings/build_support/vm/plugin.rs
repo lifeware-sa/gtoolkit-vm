@@ -31,7 +31,6 @@ impl Plugin {
         let extracted_dir = core
             .builder()
             .vm_sources_directory()
-            .join("extracted")
             .join("plugins")
             .join(name.clone());
         let common_dir = extracted_dir.join("src").join("common");
@@ -39,7 +38,7 @@ impl Plugin {
         let unix_dir = extracted_dir.join("src").join("unix");
         let win_dir = extracted_dir.join("src").join("win");
 
-        let extracted_dir_name = format!("{{sources}}/extracted/plugins/{}", &name);
+        let extracted_dir_name = format!("{{sources}}/plugins/{}", &name);
         let common_sources = format!("{}/src/common/*.c", &extracted_dir_name);
         let osx_sources = format!("{}/src/osx/*.c", &extracted_dir_name);
         let unix_sources = format!("{}/src/unix/*.c", &extracted_dir_name);
@@ -84,7 +83,6 @@ impl Plugin {
             .core
             .builder()
             .vm_sources_directory()
-            .join("extracted")
             .join("plugins")
             .join(self.plugin.name());
 
@@ -97,7 +95,7 @@ impl Plugin {
         let win_include_dir = extracted_dir.join("include").join("win");
         let win_src_dir = extracted_dir.join("src").join("win");
 
-        let extracted_dir_name = format!("{{sources}}/extracted/plugins/{}", &self.plugin.name());
+        let extracted_dir_name = format!("{{sources}}/plugins/{}", &self.plugin.name());
         let common_includes = format!("{}/include/common", &extracted_dir_name);
         let common_sources = format!("{}/src/common", &extracted_dir_name);
         let osx_includes = format!("{}/include/osx", &extracted_dir_name);

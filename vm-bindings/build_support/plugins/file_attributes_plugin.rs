@@ -13,7 +13,7 @@ pub fn file_attributes_plugin(core: &Core) -> Option<Plugin> {
         file_plugin(core).expect("Requires a file plugin"),
     ));
     if plugin.target().is_windows() {
-        plugin.include("{sources}/extracted/plugins/FilePlugin/include/win");
+        plugin.include("{sources}/plugins/FilePlugin/include/win");
     }
     plugin.into()
 }

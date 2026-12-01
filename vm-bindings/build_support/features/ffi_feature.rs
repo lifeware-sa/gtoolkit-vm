@@ -14,19 +14,19 @@ compile_error!("ffi must be enabled for this crate.");
 pub fn ffi_feature(core: &Core) -> Feature {
     let mut feature = Feature::new("FFI", core);
     feature.define("FEATURE_FFI", "1");
-    feature.include("{sources}/ffi/include");
+    feature.include("{sources}/include/pharovm/ffi");
 
-    feature.source("{sources}/ffi/src/functionDefinitionPrimitives.c");
-    feature.source("{sources}/ffi/src/primitiveCalls.c");
-    feature.source("{sources}/ffi/src/primitiveUtils.c");
-    feature.source("{sources}/ffi/src/types.c");
-    feature.source("{sources}/ffi/src/typesPrimitives.c");
-    feature.source("{sources}/ffi/src/utils.c");
+    feature.source("{sources}/src/ffi/functionDefinitionPrimitives.c");
+    feature.source("{sources}/src/ffi/primitiveCalls.c");
+    feature.source("{sources}/src/ffi/primitiveUtils.c");
+    feature.source("{sources}/src/ffi/types.c");
+    feature.source("{sources}/src/ffi/typesPrimitives.c");
+    feature.source("{sources}/src/ffi/utils.c");
     // Single-threaded callout support
-    feature.source("{sources}/ffi/src/sameThread/sameThread.c");
+    feature.source("{sources}/src/ffi/sameThread/sameThread.c");
     // Callback support
-    feature.source("{sources}/ffi/src/callbacks/callbackPrimitives.c");
-    feature.source("{sources}/ffi/src/callbacks/callbacks.c");
+    feature.source("{sources}/src/ffi/callbacks/callbackPrimitives.c");
+    feature.source("{sources}/src/ffi/callbacks/callbacks.c");
     // Required by callbacks
     feature.source("{sources}/src/semaphores/pharoSemaphore.c");
     feature.source("{sources}/src/threadSafeQueue/threadSafeQueue.c");
