@@ -240,6 +240,9 @@ impl Default for InterpreterParameters {
             processArgv: std::ptr::null_mut(),
             environmentVector: std::ptr::null_mut(),
             avoidSearchingSegmentsWithPinnedObjects: false,
+            // pharo-12: 0 lets the VM choose the stack page size; mmap loading of perm space is opt-in
+            stackPageSize: 0,
+            useMMapWhenPossible: false,
             vmParameters: NativeVMParameterVector {
                 count: 0,
                 parameters: std::ptr::null_mut(),
