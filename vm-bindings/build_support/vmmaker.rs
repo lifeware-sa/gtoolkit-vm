@@ -13,6 +13,11 @@ use crate::{Builder, FamilyOS, HostOS, DOWNLOADING, EXTRACTING};
 
 const VM_CLIENT_VMMAKER_VM_VAR: &str = "VM_CLIENT_VMMAKER";
 const VM_CLIENT_VMMAKER_IMAGE_VAR: &str = "VM_CLIENT_VMMAKER_IMAGE";
+/// A directory with the `generated` sources of another build of the same pharo-vm commit: they are
+/// copied instead of running VMMaker. The generated C is the same for every 64-bit target, so a
+/// host that cannot run VMMaker (Linux aarch64: no Pharo VM recent enough for the Pharo 14 VMMaker
+/// image) can build with the sources generated on another host.
+const VM_CLIENT_VMMAKER_GENERATED_VAR: &str = "VM_CLIENT_VMMAKER_GENERATED";
 
 // pharo-12 generates the VM from a Pharo 14 image (see pharo-vm/cmake/vmmaker.cmake): use the same
 // Pharo VMs as pharo-vm's own build.
@@ -163,6 +168,36 @@ struct VMMakerSource {
 }
 
 impl VMMaker {
+    /// When VM_CLIENT_VMMAKER_GENERATED is set, copy the sources generated elsewhere into the
+    /// output directory and answer a VMMaker that generates nothing.
+    pub fn pregenerated(builder: Rc<dyn Builder>) -> Result<Option<Self>> {
+        println!("cargo:rerun-if-env-changed={}", VM_CLIENT_VMMAKER_GENERATED_VAR);
+        let source = match std::env::var(VM_CLIENT_VMMAKER_GENERATED_VAR) {
+            Ok(path) => PathBuf::from(path),
+            Err(_) => return Ok(None),
+        };
+        let generated = source.join("generated");
+        if !generated.is_dir() {
+            bail!(
+                "{} must contain a generated directory: {}",
+                VM_CLIENT_VMMAKER_GENERATED_VAR,
+                source.display()
+            );
+        }
+        let destination = builder.output_directory().join("generated");
+        if !destination.exists() {
+            let mut options = fs_extra::dir::CopyOptions::new();
+            options.copy_inside = true;
+            fs_extra::dir::copy(&generated, &destination, &options)?;
+        }
+        println!("Using the sources generated in {}", generated.display());
+        Ok(Some(VMMaker {
+            vm: VirtualMachineExecutable::Pharo(PathBuf::new()),
+            image: PathBuf::new(),
+            builder: builder.clone(),
+        }))
+    }
+
     pub fn prepare(builder: Rc<dyn Builder>) -> Result<Self> {
         // a directory in which the vmmaker image will be created
         let vmmaker_image_dir = builder.output_directory().join("vmmaker");

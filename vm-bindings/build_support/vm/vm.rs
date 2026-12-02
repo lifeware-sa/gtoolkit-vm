@@ -431,6 +431,9 @@ impl VirtualMachine {
     }
 
     fn vmmaker(builder: Rc<dyn Builder>, interpreter: &str, compiler: &str) -> Result<VMMaker> {
+        if let Some(vmmaker) = VMMaker::pregenerated(builder.clone())? {
+            return Ok(vmmaker);
+        }
         let vmmaker = VMMaker::prepare(builder)?;
         vmmaker.generate_sources(interpreter, compiler)?;
         Ok(vmmaker)
