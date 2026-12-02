@@ -4,7 +4,6 @@ compile_error!("JIT is not supported by iOS");
 use std::rc::Rc;
 
 use anyhow::{anyhow, Result};
-use semver::Version;
 use serde::Serialize;
 
 use crate::*;
@@ -158,7 +157,7 @@ impl VirtualMachine {
         }
     }
 
-    fn sources(target: &TargetOS, build_info: &BuildInfo) -> Vec<&'static str> {
+    fn sources(target: &TargetOS, _build_info: &BuildInfo) -> Vec<&'static str> {
         let mut sources = Self::interpreter_sources();
         sources.extend([
             // support sources
@@ -230,18 +229,13 @@ impl VirtualMachine {
 
                 sources.extend([setjmp]);
 
-                // Choose debugging sources based on the VM Version. Starting with v9.0.8
-                // the sources moved
-                let version = build_info.version().unwrap();
-                if version < &Version::new(9, 0, 8) {
-                    sources.extend(["{sources}/src/debugWin.c"]);
-                } else {
-                    sources.extend([
-                        "{sources}/src/win/winDebug.c",
-                        "{sources}/src/win/winDebugMenu.c",
-                        "{sources}/src/win/winDebugWindow.c",
-                    ]);
-                };
+                // pharo-12 is always past v9.0.8, where the debugging sources moved. Do not
+                // look at the version: without the pharo-vm tags (a fork) it is unknown.
+                sources.extend([
+                    "{sources}/src/win/winDebug.c",
+                    "{sources}/src/win/winDebugMenu.c",
+                    "{sources}/src/win/winDebugWindow.c",
+                ]);
             }
         }
 
